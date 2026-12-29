@@ -80,7 +80,7 @@
 </head>
 <body>
 <header>
-  <p>คณะบริหารธุรกิจ (BA) · สถาบันการจัดการปัญญาภิวัฒน์</p>
+  <p>คณะบริหารธุรกิจ (BA) สถาบันการจัดการปัญญาภิวัฒน์</p>
   <h1>แบบฟอร์มเลือกร้านสาขาฝึกงาน<br>โครงการค่าครองชีพนักศึกษา 1,500 บาท</h1>
 </header>
 
@@ -170,9 +170,6 @@
     <h2 tabindex="-1" id="doneTitle">บันทึกข้อมูลเรียบร้อยแล้ว</h2>
     <dl id="doneList" style="text-align:left; max-width:360px; margin:0 auto"></dl>
     <p class="notice">กรุณาบันทึกภาพหน้าจอนี้ไว้เป็นหลักฐาน</p>
-    <div class="actions">
-      <button type="button" class="ghost" id="againBtn">กรอกข้อมูลคนถัดไป</button>
-    </div>
   </section>
 
   <!-- โหลดไม่สำเร็จ -->
@@ -382,14 +379,6 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzYPVhHImgdxTB-bpoPBi_m5U
         reset(); show('form');
         banner('ไม่ได้รับการยืนยันจากระบบ (' + (err && err.message ? err.message : 'เชื่อมต่อไม่ได้') + ') กรุณากดยืนยันอีกครั้ง หากระบบแจ้งว่าเลขบัตรประชาชนนี้เลือกร้านไปแล้ว แสดงว่าข้อมูลถูกบันทึกเรียบร้อย');
       });
-  });
-
-  // กรอกคนถัดไปในเครื่องเดียวกัน: ล้างฟอร์ม แล้วดึงโควต้าคงเหลือใหม่จากชีทอีกครั้ง
-  $('againBtn').addEventListener('click', function () {
-    form.reset(); pending = null; banner(''); paintErrors({});
-    refreshAreas();
-    show('form'); $('title').focus();
-    api().then(function (res) { data = res; refreshAreas(); }).catch(function () {});
   });
 
   api()
