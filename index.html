@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบฟอร์มเลือกร้านสาขาฝึกงาน</title>
+<style>
+  :root {
+    --green-900: #0b4a2a;
+    --green-700: #17703f;
+    --green-500: #2fa35d;
+    --green-100: #e4f3ea;
+    --ink: #1c2a22;
+    --muted: #5d6b63;
+    --line: #cfd8d2;
+    --field: #f4f7f5;
+    --danger: #b3261e;
+    --page: #f3f6f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 16px 56px;
+    font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+    font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--page);
+  }
+  header { max-width: 560px; margin: 0 auto 24px; text-align: center; }
+  header p { margin: 0 0 6px; color: var(--green-700); font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+  h1 { margin: 0; color: var(--green-900); font-size: clamp(22px, 5.2vw, 30px); line-height: 1.3; text-wrap: balance; }
+  .card {
+    max-width: 560px; margin: 0 auto; padding: 28px 24px;
+    background: #fff; border-radius: 14px; border-top: 5px solid var(--green-700);
+    box-shadow: 0 1px 2px rgba(11,74,42,.08), 0 8px 24px rgba(11,74,42,.07);
+  }
+  fieldset { border: 0; margin: 0 0 8px; padding: 0; min-width: 0; }
+  legend { padding: 0; margin: 0 0 12px; font-weight: 700; color: var(--green-900); font-size: 15px; }
+  fieldset + fieldset { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 12px; }
+  .row { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 14px; }
+  input, select {
+    width: 100%; height: 46px; padding: 0 12px;
+    font: inherit; color: var(--ink);
+    background: var(--field); border: 1px solid var(--line); border-radius: 8px;
+  }
+  select:disabled { color: var(--muted); opacity: .7; }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid rgba(47,163,93,.45); outline-offset: 1px; border-color: var(--green-700);
+  }
+  .invalid input, .invalid select { border-color: var(--danger); background: #fdf3f2; }
+  .hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .err { margin: 4px 0 0; font-size: 13px; color: var(--danger); min-height: 0; }
+  .banner { margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; font-size: 14px; }
+  .banner.error { background: #fdecea; color: #7a1a14; border: 1px solid #f3c2bd; }
+  .actions { margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  button {
+    min-width: 140px; height: 48px; padding: 0 24px;
+    font: inherit; font-weight: 700; border-radius: 10px; border: 0; cursor: pointer;
+  }
+  .primary { background: var(--green-700); color: #fff; }
+  .primary:hover { background: var(--green-900); }
+  .ghost { background: #fff; color: var(--green-900); border: 1px solid var(--line); }
+  button:disabled { opacity: .6; cursor: default; }
+  dl { margin: 0 0 4px; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 15px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .notice { margin: 16px 0 0; padding: 12px 14px; background: var(--green-100); border-radius: 8px; font-size: 14px; }
+  .center { text-align: center; }
+  .tick {
+    width: 60px; height: 60px; margin: 4px auto 12px; border-radius: 50%;
+    background: var(--green-100); color: var(--green-700); font-size: 32px; line-height: 60px;
+  }
+  h2 { margin: 0 0 14px; color: var(--green-900); font-size: 20px; }
+  [hidden] { display: none !important; }
+  @media (min-width: 520px) {
+    .card { padding: 32px; }
+    .row.name { grid-template-columns: 130px 1fr; }
+    .row.two { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p>คณะบริหารธุรกิจ (BA) · สถาบันการจัดการปัญญาภิวัฒน์</p>
+  <h1>แบบฟอร์มเลือกร้านสาขาฝึกงาน<br>โครงการค่าครองชีพนักศึกษา 1,500 บาท</h1>
+</header>
+
+<main class="card">
+  <!-- กำลังโหลด -->
+  <section id="loading" class="center" aria-live="polite">กำลังโหลดข้อมูลร้านสาขา…</section>
+
+  <!-- ฟอร์ม -->
+  <form id="form" novalidate hidden>
+    <div id="formError" class="banner error" role="alert" hidden></div>
+
+    <fieldset>
+      <legend>ข้อมูลนักศึกษา</legend>
+      <div class="row name">
+        <div class="field" data-field="title">
+          <label for="title">คำนำหน้า</label>
+          <select id="title" name="title"><option value="">เลือก</option></select>
+          <p class="err" hidden></p>
+        </div>
+        <div class="field" data-field="fullName">
+          <label for="fullName">ชื่อ-นามสกุล</label>
+          <input id="fullName" name="fullName" autocomplete="name" maxlength="120">
+          <p class="err" hidden></p>
+        </div>
+      </div>
+      <div class="field" data-field="citizenId">
+        <label for="citizenId">เลขบัตรประชาชน</label>
+        <input id="citizenId" name="citizenId" inputmode="numeric" maxlength="17" autocomplete="off">
+        <p class="hint">กรอกตัวเลข 13 หลัก</p>
+        <p class="err" hidden></p>
+      </div>
+      <div class="row two">
+        <div class="field" data-field="phone">
+          <label for="phone">เบอร์โทรศัพท์</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel">
+          <p class="err" hidden></p>
+        </div>
+        <div class="field" data-field="email">
+          <label for="email">อีเมล</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="120">
+          <p class="err" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>เลือกร้านสาขา</legend>
+      <div class="row two">
+        <div class="field" data-field="group">
+          <label for="group">กลุ่มเรียน</label>
+          <select id="group" name="group"><option value="">เลือกกลุ่มเรียน</option></select>
+          <p class="err" hidden></p>
+        </div>
+        <div class="field" data-field="area">
+          <label for="area">พื้นที่</label>
+          <select id="area" name="area" disabled><option value="">เลือกกลุ่มเรียนก่อน</option></select>
+          <p class="err" hidden></p>
+        </div>
+      </div>
+      <div class="field" data-field="storeCode">
+        <label for="storeCode">ร้านสาขา</label>
+        <select id="storeCode" name="storeCode" disabled><option value="">เลือกพื้นที่ก่อน</option></select>
+        <p class="hint" id="storeHint">แสดงเฉพาะร้านที่ยังมีโควต้าว่างสำหรับกลุ่มเรียนที่เลือก</p>
+        <p class="err" hidden></p>
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="primary">ตรวจสอบข้อมูล</button>
+    </div>
+  </form>
+
+  <!-- ตรวจสอบก่อนส่ง -->
+  <section id="review" hidden>
+    <h2 tabindex="-1" id="reviewTitle">ตรวจสอบข้อมูลก่อนยืนยัน</h2>
+    <dl id="reviewList"></dl>
+    <p class="notice">เมื่อกดยืนยันแล้วจะไม่สามารถแก้ไขได้ด้วยตนเอง</p>
+    <div class="actions">
+      <button type="button" class="ghost" id="backBtn">กลับไปแก้ไข</button>
+      <button type="button" class="primary" id="confirmBtn">ยืนยัน</button>
+    </div>
+  </section>
+
+  <!-- สำเร็จ -->
+  <section id="done" class="center" hidden>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h2 tabindex="-1" id="doneTitle">บันทึกข้อมูลเรียบร้อยแล้ว</h2>
+    <dl id="doneList" style="text-align:left; max-width:360px; margin:0 auto"></dl>
+    <p class="notice">กรุณาบันทึกภาพหน้าจอนี้ไว้เป็นหลักฐาน</p>
+    <div class="actions">
+      <button type="button" class="ghost" id="againBtn">กรอกข้อมูลคนถัดไป</button>
+    </div>
+  </section>
+
+  <!-- โหลดไม่สำเร็จ -->
+  <section id="fatal" class="center" hidden>
+    <div class="banner error" id="fatalMsg"></div>
+    <button type="button" class="primary" onclick="location.reload()">ลองใหม่</button>
+  </section>
+</main>
+
+<script>
+// ===== ตั้งค่า: วาง URL เว็บแอปของ Apps Script (ลงท้ายด้วย /exec) ตรงนี้ =====
+var API_URL = 'https://script.google.com/macros/s/AKfycbzYPVhHImgdxTB-bpoPBi_m5UlN2dlAEoUzXBI5Aup5qMrqomF6DLac7rEjlVT_XWwlMQ/exec';
+
+(function () {
+  var data = null;
+
+  // เรียก Apps Script: ไม่มี payload = GET ข้อมูลร้าน, มี payload = POST บันทึกข้อมูล
+  // ใช้ Content-Type text/plain เพื่อให้เบราว์เซอร์ส่งข้ามโดเมนได้โดยไม่ติด CORS preflight
+  function api(payload) {
+    if (!/^https:\/\/script\.google\.com\//.test(API_URL)) {
+      return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html'));
+    }
+    var req = payload
+      ? fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      : fetch(API_URL + '?t=' + Date.now());
+    return req.then(function (r) {
+      if (!r.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับ ' + r.status);
+      return r.json();
+    }).then(function (res) {
+      if (res && res.error) throw new Error(res.error);
+      return res;
+    });
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form');
+
+  function show(id) {
+    ['loading', 'form', 'review', 'done', 'fatal'].forEach(function (s) { $(s).hidden = s !== id; });
+  }
+
+  function fill(select, placeholder, items) {
+    select.innerHTML = '';
+    var first = document.createElement('option');
+    first.value = ''; first.textContent = placeholder;
+    select.appendChild(first);
+    items.forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = it.value; o.textContent = it.label;
+      select.appendChild(o);
+    });
+  }
+
+  function availableStores(group) {
+    return data.stores.filter(function (s) { return (s.remain[group] || 0) > 0; });
+  }
+
+  function refreshAreas() {
+    var group = $('group').value, prev = $('area').value;
+    if (!group) {
+      fill($('area'), 'เลือกกลุ่มเรียนก่อน', []); $('area').disabled = true;
+    } else {
+      var areas = [];
+      availableStores(group).forEach(function (s) { if (areas.indexOf(s.area) === -1) areas.push(s.area); });
+      areas.sort(function (a, b) { return a.localeCompare(b, 'th'); });
+      fill($('area'), areas.length ? 'เลือกพื้นที่' : 'ไม่มีพื้นที่ที่ว่าง',
+        areas.map(function (a) { return { value: a, label: a }; }));
+      $('area').disabled = !areas.length;
+      if (areas.indexOf(prev) !== -1) $('area').value = prev;
+    }
+    refreshStores();
+  }
+
+  function refreshStores() {
+    var group = $('group').value, area = $('area').value, prev = $('storeCode').value;
+    if (!group || !area) {
+      fill($('storeCode'), group ? 'เลือกพื้นที่ก่อน' : 'เลือกกลุ่มเรียนและพื้นที่ก่อน', []);
+      $('storeCode').disabled = true;
+      return;
+    }
+    var list = availableStores(group).filter(function (s) { return s.area === area; });
+    list.sort(function (a, b) { return a.name.localeCompare(b.name, 'th'); });
+    fill($('storeCode'), 'เลือกร้านสาขา (' + list.length + ' ร้าน)', list.map(function (s) {
+      return { value: s.code, label: s.name + ' — ว่าง ' + s.remain[group] + ' ที่' };
+    }));
+    $('storeCode').disabled = !list.length;
+    if (list.some(function (s) { return s.code === prev; })) $('storeCode').value = prev;
+  }
+
+  function digits(v) { return String(v || '').replace(/\D/g, ''); }
+
+  function validCitizenId(id) {
+    if (!/^\d{13}$/.test(id)) return false;
+    var sum = 0;
+    for (var i = 0; i < 12; i++) sum += Number(id.charAt(i)) * (13 - i);
+    return (11 - (sum % 11)) % 10 === Number(id.charAt(12));
+  }
+
+  function read() {
+    return {
+      title: $('title').value,
+      fullName: $('fullName').value.replace(/\s+/g, ' ').trim(),
+      citizenId: digits($('citizenId').value),
+      phone: digits($('phone').value),
+      email: $('email').value.trim(),
+      group: $('group').value,
+      area: $('area').value,
+      storeCode: $('storeCode').value
+    };
+  }
+
+  function validate(d) {
+    var e = {};
+    if (!d.title) e.title = 'กรุณาเลือกคำนำหน้า';
+    if (d.fullName.length < 3 || d.fullName.indexOf(' ') === -1) e.fullName = 'กรอกชื่อและนามสกุล เว้นวรรคระหว่างชื่อกับนามสกุล';
+    if (d.citizenId.length !== 13) e.citizenId = 'กรอกเลขบัตรประชาชนให้ครบ 13 หลัก';
+    else if (!validCitizenId(d.citizenId)) e.citizenId = 'เลขบัตรประชาชนไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+    if (!/^0\d{8,9}$/.test(d.phone)) e.phone = 'กรอกเบอร์โทรศัพท์ 9–10 หลัก ขึ้นต้นด้วย 0';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = 'รูปแบบอีเมลไม่ถูกต้อง';
+    if (!d.group) e.group = 'กรุณาเลือกกลุ่มเรียน';
+    if (!d.area) e.area = 'กรุณาเลือกพื้นที่';
+    if (!d.storeCode) e.storeCode = 'กรุณาเลือกร้านสาขา';
+    return e;
+  }
+
+  function paintErrors(errors) {
+    var firstBad = null;
+    Array.prototype.forEach.call(form.querySelectorAll('.field'), function (f) {
+      var msg = errors[f.getAttribute('data-field')], p = f.querySelector('.err');
+      var ctl = f.querySelector('input,select');
+      f.classList.toggle('invalid', !!msg);
+      p.hidden = !msg; p.textContent = msg || '';
+      ctl.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (msg && !firstBad) firstBad = ctl;
+    });
+    if (firstBad) firstBad.focus();
+  }
+
+  function banner(msg) {
+    $('formError').hidden = !msg;
+    $('formError').textContent = msg || '';
+  }
+
+  function list(dl, pairs) {
+    dl.innerHTML = '';
+    pairs.forEach(function (p) {
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = p[0]; dd.textContent = p[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+  }
+
+  function groupLabel(v) {
+    var g = data.groups.filter(function (x) { return x.value === v; })[0];
+    return g ? g.label : v;
+  }
+
+  var pending = null;
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    banner('');
+    var d = read(), errors = validate(d);
+    paintErrors(errors);
+    if (Object.keys(errors).length) return;
+    var store = data.stores.filter(function (s) { return s.code === d.storeCode; })[0];
+    pending = d;
+    list($('reviewList'), [
+      ['ชื่อ-นามสกุล', d.title + d.fullName],
+      ['เลขบัตรประชาชน', d.citizenId],
+      ['เบอร์โทรศัพท์', d.phone],
+      ['อีเมล', d.email],
+      ['กลุ่มเรียน', groupLabel(d.group)],
+      ['พื้นที่', store.area],
+      ['ร้านสาขา', store.name]
+    ]);
+    show('review'); $('reviewTitle').focus();
+  });
+
+  $('group').addEventListener('change', refreshAreas);
+  $('area').addEventListener('change', refreshStores);
+  $('backBtn').addEventListener('click', function () { show('form'); });
+
+  $('confirmBtn').addEventListener('click', function () {
+    var btn = $('confirmBtn');
+    btn.disabled = true; $('backBtn').disabled = true; btn.textContent = 'กำลังบันทึก…';
+    function reset() { btn.disabled = false; $('backBtn').disabled = false; btn.textContent = 'ยืนยัน'; }
+    api(pending)
+      .then(function (res) {
+        reset();
+        if (res && res.ok) {
+          if (res.data) data = res.data;     // โควต้าคงเหลือล่าสุดหลังบันทึก
+          list($('doneList'), [
+            ['ชื่อ-นามสกุล', pending.title + pending.fullName],
+            ['กลุ่มเรียน', groupLabel(res.group)],
+            ['พื้นที่', res.area],
+            ['ร้านสาขา', res.storeName]
+          ]);
+          show('done'); $('doneTitle').focus();
+          return;
+        }
+        if (res && res.data) { data = res.data; refreshAreas(); }   // โควต้าเปลี่ยน: อัปเดตรายการร้าน
+        show('form');
+        banner((res && res.message) || 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
+        $('formError').scrollIntoView({ block: 'center' });
+      })
+      .catch(function (err) {
+        reset(); show('form');
+        banner('ไม่ได้รับการยืนยันจากระบบ (' + (err && err.message ? err.message : 'เชื่อมต่อไม่ได้') + ') กรุณากดยืนยันอีกครั้ง หากระบบแจ้งว่าเลขบัตรประชาชนนี้เลือกร้านไปแล้ว แสดงว่าข้อมูลถูกบันทึกเรียบร้อย');
+      });
+  });
+
+  // กรอกคนถัดไปในเครื่องเดียวกัน: ล้างฟอร์ม แล้วดึงโควต้าคงเหลือใหม่จากชีทอีกครั้ง
+  $('againBtn').addEventListener('click', function () {
+    form.reset(); pending = null; banner(''); paintErrors({});
+    refreshAreas();
+    show('form'); $('title').focus();
+    api().then(function (res) { data = res; refreshAreas(); }).catch(function () {});
+  });
+
+  api()
+    .then(function (res) {
+      data = res;
+      fill($('title'), 'เลือก', data.titles.map(function (t) { return { value: t, label: t }; }));
+      fill($('group'), 'เลือกกลุ่มเรียน', data.groups);
+      refreshAreas();
+      show('form');
+    })
+    .catch(function (err) {
+      $('fatalMsg').textContent = 'โหลดข้อมูลร้านสาขาไม่สำเร็จ: ' + (err && err.message ? err.message : '');
+      show('fatal');
+    });
+})();
+</script>
+</body>
+</html>
